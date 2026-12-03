@@ -6,30 +6,33 @@ let name = "LK"
 
 let step (sigma: state): state = 
   match sigma with
-  | (EVar x, AddrEnv r, s, k) ->    
+  | (EVar x, r, s, k) ->    
     begin try
-    let a = List.assoc x r in
-    let v = List.assoc a s in
+    let va = List.assoc x r in
+    match va with 
+    | VAddr a -> (
+      let v = List.assoc a s in
       match v with
+      | SValue value -> (EReturn value, r, s, k)
       | SThunk t -> (
         match t with
           | TComputed (v, r')-> (EReturn v, r', s, k)
           | TDelayed (e, r') -> (e, r', s, KFun a :: k)
         )
-      | _ -> invalid_arg "found storable other than thunk"
+      | _ -> invalid_arg "Found storable other than value")
+    | _ -> invalid_arg "Found value other than address"
     with Not_found -> invalid_arg "unbound variable" end
 
-  | (EInt n, r, s, k) -> (EReturn (VInt n), r, s, k)
-  | (EBool b, r, s, k) -> (EReturn (VBool b), r, s, k)
+  | (EValue v, r, s, k) -> (EReturn v, r, s, k)
 
   | (EApp (eFun, eArg), r, s, k) -> 
     let a = next_addr s in
     let s' = (a, SThunk (TDelayed(eArg, r)))::s in
     (eFun, r, s', KArg a :: k)
 
-  | (EAbs (v, e), AddrEnv r, s, KArg a :: k) -> 
-    let r' = (v, a) :: r in
-    (e, AddrEnv r', s, k)
+  | (EAbs (v, e), r, s, KArg a :: k) -> 
+    let r' = (v, VAddr a) :: r in
+    (e, r', s, k)
 
   | (EBinOp(op, e1, e2), r, s, k) -> (e1, r, s, KOpLeft(op, e2, r) :: k)
 
@@ -55,7 +58,6 @@ let step (sigma: state): state =
       | _ -> invalid_arg "trying to evaluate empty kont"
     )
   )
-  | (_, ValEnv _, _, _) -> invalid_arg "incorrect Env for krivine"
   | _ -> invalid_arg "expression not implemented for krivine"
 
 
@@ -77,7 +79,7 @@ let rec terminal (sigma : state) : state =
 
 
 let inject (exp: expr) : state = 
-  let (r : env) = AddrEnv [] 
+  let (r : env) = [] 
   and (p : store) = []
   and (k : kontstack) = []
   in (exp, r, p, k)

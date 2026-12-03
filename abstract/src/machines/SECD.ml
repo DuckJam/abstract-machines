@@ -8,12 +8,11 @@ let step (sigma: state) : state =
   match sigma with
   | (v::[], e', [], (s,e,c)::d) -> (v::s, e, c, d)
 
-  | (s, e, (CExpr (EInt n))::c, d) -> (VInt n :: s, e, c, d)
-  | (s, e, (CExpr (EBool b))::c, d) -> (VBool b :: s, e, c, d)
+  | (s, e, (CExpr EValue(v))::c, d) -> (v :: s, e, c, d)
 
-  | (s, ValEnv e, (CExpr (EVar x))::c, d) -> 
+  | (s,  e, (CExpr (EVar x))::c, d) -> 
     begin try
-      let v = List.assoc x e in (v::s, ValEnv e, c, d)
+      let v = List.assoc x e in (v::s, e, c, d)
     with Not_found -> invalid_arg "unbound variable" end
 
   | (s, e, (CExpr (EAbs lam))::c, d) -> (VClosure (lam, e)::s, e, c, d)
@@ -21,8 +20,8 @@ let step (sigma: state) : state =
   | (s, e, (CExpr (EApp (eFun, eArg)))::c, d) -> 
     (s, e, (CExpr eArg):: (CExpr eFun):: CApp :: c, d)
   
-  | (VClosure((var, exp), ValEnv e'):: v':: s, ValEnv e, CApp::c, d) ->
-    ([], ValEnv ((var, v')::e'), (CExpr exp)::[], (s, ValEnv e, c):: d)
+  | (VClosure((var, exp), e'):: v':: s, e, CApp::c, d) ->
+    ([], e, (CExpr exp)::[], (s, e, c):: d)
 
   | (s, e, (CExpr (EBinOp (op, e1, e2)))::c, d) -> 
     (s, e, (CExpr e1):: (CExpr e2):: (COp op):: c, d)
@@ -58,7 +57,7 @@ let rec terminal (sigma : state) : state =
 
 
 let inject (exp: expr) : state = 
-  let (e : env) = ValEnv [] 
+  let (e : env) =  [] 
   and c = CExpr exp
   in ([], e, c::[], [])
 

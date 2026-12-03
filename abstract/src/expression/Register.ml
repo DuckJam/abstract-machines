@@ -6,6 +6,8 @@ type kont = Empty
   | KBinApp1 of (op * expr * env * kont)
   | KBinApp2 of (op * value * env * kont)
   | KIf of (expr * expr * env * kont)
+  | KCons of (expr * env * kont)
+  | KMatch of (expr * value * value * expr * env * kont)
 
 type thunk = 
     TDelayed of (expr * env)
@@ -37,5 +39,7 @@ type kframe =
   | KOpLeft of op * expr * env
   | KOpRight of op * value
   | KIf of expr * expr * env
+  | KCons of expr * env
+  | KMatch of expr * value * value * expr * env
 
 type kontstack = kframe list

@@ -12,30 +12,38 @@ let str_op (o: op): string =
   | Gt -> ">"
   | LEq -> "<="
   | GEq -> ">="
+  | And -> "&&"
+  | Or -> "||"
 
 let rec str_value (v: value): string  =
   match v with
   | VClosure ((v, ex), en)-> "closure \\"^v^"."^(str_expr ex)^(Format.sprintf " env: [%s]" (String.concat ", " (str_env en)))
   | VInt n -> Format.sprintf "%d" n
   | VBool b -> Format.sprintf "%b" b
+  | VNil -> "[]"
+  | VCons (v, vs) -> Format.sprintf "[%s, %s]" (str_value v) (str_value vs)
+  | VAddr a -> Format.sprintf "addr %d" a
 
 and str_expr (e : expr) : string = 
   match e with
   | EVar x -> Format.sprintf "var %s" x
   | EApp (e1, e2) -> Format.sprintf  "%s %s" (str_expr e1) (str_expr e2)
   | EAbs (v, e) -> Format.sprintf "\\%s. %s" v (str_expr e)
-  | EInt n -> Format.sprintf "Int %d" n
-  | EBool b -> Format.sprintf  "Bool %b" b
+  | EValue v -> Format.sprintf "Value %s" (str_value v)
   | EBinOp (op, e1, e2) -> Format.sprintf  "%s %s %s"  (str_expr e1) (str_op op) (str_expr e2)
   | EReturn v -> Format.sprintf "Return %s" (str_value v)
   | EIf (e1, e2, e3) -> Format.sprintf "if %s then %s else %s" (str_expr e1) (str_expr e2) (str_expr e3)
+  | ENil -> "]"
+  | ECons (e, es) -> Format.sprintf "[%s, %s" (str_expr e) (str_expr es)
+  | EMatch (e,  e1, v, vs, e2) 
+    -> Format.sprintf "match %s with [] -> %s | %s :: %s -> %s" (str_expr e) (str_expr e1) (str_value v) (str_value vs) (str_expr e2)
+ (* match e with [] -> e1 | x :: xs -> e2 *)
 
 and str_env (e: env) : string list = 
   match e with
-  | ValEnv ((var, v) :: xs) -> (var^" = "^(str_value v)) :: (str_env  (ValEnv xs))
-  | ValEnv [] -> []
-  | AddrEnv ((var, addr)::xs) -> (var^(Format.sprintf " -> %d" addr)) :: (str_env  (AddrEnv xs))
-  | AddrEnv [] -> []
+  | ((var, v) :: xs) -> (var^" = "^(str_value v)) :: (str_env xs)
+  | [] -> []
+
 
 let print_expr (e: expr) = 
   Format.sprintf "%s \n" (str_expr e)
@@ -89,6 +97,8 @@ let rec str_kont (k: kont) : string list =
   | KBinApp1 (op,  e, _, k')  -> ("KopL "^(str_op op)^(str_expr e)) :: (str_kont k')
   | KBinApp2 (op, v, _, k')   -> ("KopR "^(str_value v)^(str_op op)) :: (str_kont k')
   | KIf (eThen, eElse, _, k') -> ("Kif t: "^(str_expr eThen)^" e: "^(str_expr eElse)) :: (str_kont k')
+  | KCons (e, _, k') -> ("KCons "^(str_expr e)) :: (str_kont k')
+  | KMatch (e, v, vs, e2, _, k') -> ("KMatch "^(str_expr e)^" v: "^(str_value v)^" vs: "^(str_value vs)^" e2: "^(str_expr e2)) :: (str_kont k')
 
 let print_kont (k:kont) = Format.sprintf "K: [%s] \n" (String.concat ", " (str_kont k))
 
@@ -99,6 +109,8 @@ let str_kframe (k : kframe) : string =
   | KOpLeft (o, ex, en) -> "KOpL "^(str_op o)^" "^(str_expr ex)^(print_env en)
   | KOpRight (o, v) -> "KOpR "^(str_value v)^" "^(str_op o)
   | KIf (eThen, eElse, en) -> "Kif t: "^(str_expr eThen)^" e: "^(str_expr eElse)^" "^(print_env en)
+  | KCons (e, en) -> "KCons1 "^(str_expr e)^(print_env en)
+  | KMatch (e, v, vs, e2, en) -> "KMatch "^(str_expr e)^" v: "^(str_value v)^" vs: "^(str_value vs)^" e2: "^(str_expr e2)^(print_env en)
 
 let rec str_kontstack (kstack : kontstack) : string list =
   match kstack with

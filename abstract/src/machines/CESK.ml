@@ -9,28 +9,29 @@ let next_addr (p : store) : addr =
 
 let step (sigma : state) : state = 
   match sigma with
-  | (EVar x , AddrEnv r, s, k) -> 
+  | (EVar x , r, s, k) -> 
     begin try
-    let a = List.assoc x r in
-    let v = List.assoc a s in 
-    match v with 
-    | SValue value -> (EReturn value, AddrEnv r, s, k)
-    | _ -> invalid_arg "Found storable other than value"
+    let va  = List.assoc x r in
+    match va with
+    | VAddr a -> (
+      let v = List.assoc a s in 
+        match v with 
+        | SValue value -> (EReturn value, r, s, k)
+        | _ -> invalid_arg "Found storable other than value")
+    | _ -> invalid_arg "Found value other than address"
     with Not_found -> invalid_arg "unbound variable" end
   | (EApp (e1, e2), r , s, k ) -> (e1, r, s, KAppArg(e2, r, k))
 
   | (EAbs lam, r, s, KAppArg (e, r', k )) -> (e, r', s, KAppFun (lam, r, k))
 
-  | (EAbs lam, r, s, KAppFun ((var, e), AddrEnv r', k )) -> 
+  | (EAbs lam, r, s, KAppFun ((var, e), r', k )) -> 
     let a = next_addr s in
     let s' = (a, (SValue (VClosure(lam, r)))) :: s in 
-    (e, AddrEnv ((var, a) :: r'), s' , k)
+    (e, ((var, VAddr a) :: r'), s' , k)
 
   | (EAbs lam, r, s, k) -> (EReturn(VClosure(lam, r)), r, s, k) 
 
-  | (EInt n, r, s, k) -> (EReturn (VInt n), r, s, k)
-
-  | (EBool b, r, s, k) -> (EReturn (VBool b), r, s, k)
+  | (EValue v, r, s, k) -> (EReturn v, r, s, k)
 
   | (EBinOp  (op, e1, e2), r, s, k) -> (e1, r, s, KBinApp1 (op, e2, r, k))
 
@@ -44,10 +45,10 @@ let step (sigma : state) : state =
       | KBinApp1 (op, e2, r, k) -> (e2, r, s, KBinApp2(op, v, r, k))
       | KBinApp2 (op, v1, r, k) -> (EReturn(evalBinOp op v1 v), r, s, k)
       | KAppArg (e, r, k) -> (e, r, s, k)
-      | KAppFun ((var, e), AddrEnv r, k)-> 
+      | KAppFun ((var, e), r, k)-> 
         let a = next_addr s in
         let s' = (a, SValue v)::s in
-        (e, AddrEnv ((var, a)::r), s', k)
+        (e, ((var, VAddr a)::r), s', k)
       | KIf(eThen, eElse, r, k) -> (
         match v with VBool b -> 
           if b
@@ -81,7 +82,7 @@ let rec terminal (sigma : state) : state =
 
 
 let inject (exp: expr) : state = 
-  let (r : env) = AddrEnv[] in (exp, r, [], Empty)
+  let (r : env) = [] in (exp, r, [], Empty)
 
 let view (sigma: state) : (string * string list) list  = 
   let (c, e, s, k) = sigma in 

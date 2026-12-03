@@ -6,20 +6,21 @@ let name = "CEK"
 
 let step (s: state) : state = 
   match s with
-  | (_, AddrEnv _, _) -> invalid_arg "invalid environment for CEK machine"
-  | (EVar x , ValEnv r, k) -> 
+  | (EValue v,  e, k) -> (EReturn v, e, k)
+  | (EVar x , e, k) -> 
     begin try
-    let v = List.assoc x r in (EReturn v, ValEnv r, k)
+    let v = List.assoc x e in (EReturn v, e, k)
     with Not_found -> invalid_arg "unbound variable" end
   | (EApp (e1, e2), r , k ) -> (e1, r, KAppArg (e2, r, k))
   | (EAbs lam, r, KAppArg (e, r', k )) -> (e, r', KAppFun (lam, r, k))
-  | (EAbs lam, ValEnv r, KAppFun ((var, e), ValEnv r', k )) -> 
-    (e, ValEnv ((var,  (VClosure(lam, ValEnv r))) :: r') , k)
+  | (EAbs lam, r, KAppFun ((var, e), r', k )) -> 
+    (e, ((var,  (VClosure(lam, r))) :: r') , k)
   | (EAbs lam, r, k) -> (EReturn(VClosure(lam, r)), r, k) 
-  | (EInt n, r, k ) -> (EReturn (VInt n), r, k)
-  | (EBool b, r, k) -> (EReturn (VBool b), r, k)
   | (EBinOp  (op, e1, e2), r, k ) -> (e1, r, KBinApp1 (op, e2, r, k))
   | (EIf (eIf, eThen, eElse), r, k) -> (eIf, r, KIf(eThen, eElse, r, k))
+  | (ENil, r, k) -> (EReturn VNil, r, k)
+  | (ECons (e1, e2), r, k) -> (e1, r, KCons (e2, r, k))
+  | (EMatch (e, e1, v, vs, e2), r, k) -> (e, r, KMatch (e1, v, vs, e2, r, k))
   | (EReturn v, r', k') ->
     match v with
     | VClosure ((var, e), r) -> (e, r, k')
@@ -27,7 +28,7 @@ let step (s: state) : state =
       | KBinApp1 (op, e2, r, k) -> (e2, r, KBinApp2(op, v, r, k))
       | KBinApp2 (op, v1, r, k) -> (EReturn(evalBinOp op v1 v), r, k)
       | KAppArg (e, r, k) -> (e, r, k)
-      | KAppFun ((var, e), ValEnv r, k)-> (e, ValEnv ((var, v)::r) ,k)
+      | KAppFun ((var, e), r, k)-> (e, ((var, v)::r) ,k)
       | KIf(eThen, eElse, r, k) -> (
         match v with VBool b -> 
           if b
@@ -62,7 +63,7 @@ let rec terminal (sigma : state) : state =
 
 
 let inject (exp: expr) : state = 
-  let (r : env) = ValEnv [] in (exp, r, Empty)
+  let (r : env) =  [] in (exp, r, Empty)
 
 let view (sigma: state) : (string * string list) list  = 
   let (e, r, k) = sigma in 

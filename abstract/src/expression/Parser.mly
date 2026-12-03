@@ -4,7 +4,7 @@
 
 %token <int> INT 
 %token <string> IDENT
-%token FUN ARROW PLUS MINUS STAR DIV LT GT GEQ LEQ EQ LPAREN RPAREN IF THEN ELSE TRUE FALSE EOF
+%token FUN ARROW PLUS MINUS STAR DIV LT GT GEQ LEQ EQ LPAREN RPAREN IF THEN ELSE TRUE FALSE EOF AND OR
 
 %nonassoc LT GT GEQ LEQ
 %left PLUS MINUS STAR DIV
@@ -34,11 +34,12 @@ binop:
   | l = expr MINUS r = expr { EBinOp (Sub, l, r) }
   | l = expr STAR r = expr { EBinOp (Mul, l, r) }
   | l = expr DIV r = expr { EBinOp (Div, l, r) }
-
+  | l = expr AND r = expr { EBinOp (And, l, r) }
+  | l = expr OR r = expr { EBinOp (Or, l, r) }
 
 atom:
-  | n = INT { EInt n }
+  | n = INT { EValue (VInt n) }
   | x = IDENT { EVar x }
-  | TRUE { EBool true }
-  | FALSE { EBool false }
+  | TRUE { EValue (VBool true) }
+  | FALSE { EValue (VBool false) }
   | LPAREN e = expr RPAREN { e }

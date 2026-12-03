@@ -24,6 +24,8 @@ rule token = parse
   | '<' {LT}
   | '>' {GT}
   | "==" {EQ}
+  | "&&" {AND}
+  | "||" {OR}
   | "if" {IF}
   | "then" {THEN}
   | "else" {ELSE}

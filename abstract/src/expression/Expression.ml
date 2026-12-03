@@ -29,12 +29,15 @@ let evalBinOp op v1 v2 : value =
   | VBool b1, VBool b2 -> (
     match op with
       | Eq -> VBool(b1 == b2)
+      | And -> VBool(b1 && b2)
+      | Or -> VBool(b1 || b2)
       | _ -> invalid_arg "trying to do anything other than eq with two bools"
   )
   | _ , _-> invalid_arg "mismatch of types in binop"
 ;;
 
+
 let expr_If = 
-  let expr = EApp (EAbs("x", EBinOp(Mul, EVar "x", EInt 9)), (EBinOp (Add, (EInt 5), (EInt 6))))
-  and expr_cond = EBinOp(Gt, EInt 3, EInt 5) in
+  let expr = EApp (EAbs("x", EBinOp(Mul, EVar "x", EValue (VInt 9))), (EBinOp (Add, (EValue (VInt 5)), (EValue (VInt 6)))))
+  and expr_cond = EBinOp(Gt, EValue (VInt 3), EValue (VInt 5)) in
   EIf(expr_cond, expr_cond, expr)

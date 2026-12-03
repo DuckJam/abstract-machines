@@ -7,9 +7,9 @@ let expr =
       EAbs("x",
         EAbs("y", EBinOp(Mul, EVar "x", EVar "y"))
       ), 
-    (EInt 5)
+    (EValue (VInt 5))
     ), 
-  (EInt 9)
+  (EValue (VInt 9))
   ) in Machines.CEK.terminal (Machines.CEK.inject expr);;
 
 (*
@@ -30,9 +30,9 @@ let expr =
       EAbs("x",
         EAbs("y", EBinOp(Mul, EVar "x", EVar "y"))
       ), 
-    (EInt 5)
+    (EValue (VInt 5))
     ), 
-  (EInt 9)
+  (EValue (VInt 9))
   ) in Machines.CESK.terminal (Machines.CESK.inject expr);;
 
 
@@ -44,9 +44,9 @@ let expr =
       EAbs("x",
         EAbs("y", EBinOp(Mul, EVar "x", EVar "y"))
       ), 
-    (EInt 5)
+    (EValue (VInt 5))
     ), 
-  (EInt 9)
+  (EValue (VInt 9))
   ) in Machines.LK.terminal (Machines.LK.inject expr);;
 (*
 let open Expression in
@@ -66,9 +66,9 @@ let expr =
       EAbs("x",
         EAbs("y", EBinOp(Mul, EVar "x", EVar "y"))
       ), 
-    (EInt 5)
+    (EValue (VInt 5))
     ), 
-  (EInt 9)
+  (EValue (VInt 9))
   ) in Machines.SECD.terminal (Machines.SECD.inject expr);;
 (*
 let open Expression in
@@ -79,3 +79,4 @@ let open Expression in
     EIf(expr_cond, expr_cond,expr)
   in SECD.terminal (SECD.inject expr_If);;
 *)
+open Rules
