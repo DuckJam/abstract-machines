@@ -22,7 +22,7 @@ let rec str_value (v: value): string  =
 and str_expr (e : expr) : string = 
   match e with
   | EVar x -> Format.sprintf "var %s" x
-  | EApp (e1, e2) -> Format.sprintf  "%s @ %s" (str_expr e1) (str_expr e2)
+  | EApp (e1, e2) -> Format.sprintf  "%s %s" (str_expr e1) (str_expr e2)
   | EAbs (v, e) -> Format.sprintf "\\%s. %s" v (str_expr e)
   | EInt n -> Format.sprintf "Int %d" n
   | EBool b -> Format.sprintf  "Bool %b" b
@@ -98,7 +98,7 @@ let str_kframe (k : kframe) : string =
   | KArg a -> "KArg"^(Format.sprintf "-> %d" a)
   | KOpLeft (o, ex, en) -> "KOpL "^(str_op o)^" "^(str_expr ex)^(print_env en)
   | KOpRight (o, v) -> "KOpR "^(str_value v)^" "^(str_op o)
-  | KIf (eThen, eElse, _) -> "Kif t: "^(str_expr eThen)^" e: "^(str_expr eElse)
+  | KIf (eThen, eElse, en) -> "Kif t: "^(str_expr eThen)^" e: "^(str_expr eElse)^" "^(print_env en)
 
 let rec str_kontstack (kstack : kontstack) : string list =
   match kstack with
