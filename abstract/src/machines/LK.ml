@@ -1,6 +1,6 @@
 open Expression
 
-type state = (Expression.expr * Expression.env * Expression.store * Expression.kontstack)
+type state = (expr * env * store * kontstack)
 
 let name = "LK"
 
@@ -24,20 +24,20 @@ let step (sigma: state): state =
 
   | (EApp (eFun, eArg), r, s, k) -> 
     let a = next_addr s in
-    let s' = (a, Expression.SThunk (Expression.TDelayed(eArg, r)))::s in
-    (eFun, r, s', Expression.KArg a :: k)
+    let s' = (a, SThunk (TDelayed(eArg, r)))::s in
+    (eFun, r, s', KArg a :: k)
 
   | (EAbs (v, e), AddrEnv r, s, KArg a :: k) -> 
     let r' = (v, a) :: r in
     (e, AddrEnv r', s, k)
 
-  | (EBinOp(op, e1, e2), r, s, k) -> (e1, r, s, Expression.KOpLeft(op, e2, r) :: k)
+  | (EBinOp(op, e1, e2), r, s, k) -> (e1, r, s, KOpLeft(op, e2, r) :: k)
 
   | (EIf(eIf, eThen, eElse), r, s, k) -> (eIf, r, s, KIf(eThen, eElse, r)::k)
 
   | (EReturn v, r, s, KFun addr :: k) -> 
     begin try
-      let s' = (addr, Expression.SThunk (TComputed(v, r))) :: (List.remove_assoc addr s) in (EReturn v, r, s', k)
+      let s' = (addr, SThunk (TComputed(v, r))) :: (List.remove_assoc addr s) in (EReturn v, r, s', k)
     with Not_found -> invalid_arg "address not found" end
 
   | (EReturn v, r, s, k :: ktail) -> (
@@ -45,8 +45,8 @@ let step (sigma: state): state =
     | VClosure ((var, e), r') -> (e, r', s, k::ktail)
     | _ -> (
       match k with
-      | KOpLeft (op, e2, env) -> (e2, env, s, Expression.KOpRight(op, v) :: ktail)
-      | KOpRight (op, v1) -> (EReturn(Expression.evalBinOp op v1 v), r, s, ktail)
+      | KOpLeft (op, e2, env) -> (e2, env, s, KOpRight(op, v) :: ktail)
+      | KOpRight (op, v1) -> (EReturn(evalBinOp op v1 v), r, s, ktail)
       | KIf (eThen, eElse, r') -> (
         match v with
         | VBool b -> if b then (eThen, r', s, ktail) else (eElse, r', s, ktail)
@@ -76,10 +76,10 @@ let rec terminal (sigma : state) : state =
     else terminal (step sigma)
 
 
-let inject (exp: Expression.expr) : state = 
-  let (r : Expression.env) = AddrEnv [] 
-  and (p : Expression.store) = []
-  and (k : Expression.kontstack) = []
+let inject (exp: expr) : state = 
+  let (r : env) = AddrEnv [] 
+  and (p : store) = []
+  and (k : kontstack) = []
   in (exp, r, p, k)
 
 let string_state (sigma : state) : string = 
