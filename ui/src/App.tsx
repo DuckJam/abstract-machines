@@ -4,7 +4,7 @@ import { loadMachines, type Api, type Session, type View } from "./machines";
 export default function App() {
   const [api, setApi] = useState<Api>();
   const [machine, setMachine] = useState("");
-  const [source, setSource] = useState("if 3 < 0 then (fun x -> x + 1) @ 2 else (fun x -> fun y -> y*x) @ 10 @ 3 ");
+  const [source, setSource] = useState("if 3 < 0 then (fun x -> x + 1) 2 else (fun x -> fun y -> y*x) 10 3");
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<View>();
   const [prev, setPrev] = useState<View>();
