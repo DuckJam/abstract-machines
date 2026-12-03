@@ -14,7 +14,7 @@ let step (s: state) : state =
   | (EApp (e1, e2), r , k ) -> (e1, r, KAppArg (e2, r, k))
   | (EAbs lam, r, KAppArg (e, r', k )) -> (e, r', KAppFun (lam, r, k))
   | (EAbs lam, ValEnv r, KAppFun ((var, e), ValEnv r', k )) -> 
-    (e, ValEnv ((var,  (Expression.VClosure(lam, ValEnv r))) :: r') , k)
+    (e, ValEnv ((var,  (VClosure(lam, ValEnv r))) :: r') , k)
   | (EAbs lam, r, k) -> (EReturn(VClosure(lam, r)), r, k) 
   | (EInt n, r, k ) -> (EReturn (VInt n), r, k)
   | (EBool b, r, k) -> (EReturn (VBool b), r, k)
@@ -25,7 +25,7 @@ let step (s: state) : state =
     | VClosure ((var, e), r) -> (e, r, k')
     | _ -> match k' with
       | KBinApp1 (op, e2, r, k) -> (e2, r, KBinApp2(op, v, r, k))
-      | KBinApp2 (op, v1, r, k) -> (EReturn(Expression.evalBinOp op v1 v), r, k)
+      | KBinApp2 (op, v1, r, k) -> (EReturn(evalBinOp op v1 v), r, k)
       | KAppArg (e, r, k) -> (e, r, k)
       | KAppFun ((var, e), ValEnv r, k)-> (e, ValEnv ((var, v)::r) ,k)
       | KIf(eThen, eElse, r, k) -> (
@@ -61,8 +61,8 @@ let rec terminal (sigma : state) : state =
     else terminal (step sigma)
 
 
-let inject (exp: Expression.expr) : state = 
-  let (r : Expression.env) = ValEnv [] in (exp, r, Empty)
+let inject (exp: expr) : state = 
+  let (r : env) = ValEnv [] in (exp, r, Empty)
 
 let view (sigma: state) : (string * string list) list  = 
   let (e, r, k) = sigma in 

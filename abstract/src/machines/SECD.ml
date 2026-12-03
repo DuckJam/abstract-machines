@@ -1,6 +1,6 @@
 open Expression
 
-type state = (Expression.stack * Expression.env * (Expression.ctrl list) * Expression.dump)
+type state = (stack * env * (ctrl list) * dump)
 
 let name = "SECD"
 
@@ -27,7 +27,7 @@ let step (sigma: state) : state =
   | (s, e, (CExpr (EBinOp (op, e1, e2)))::c, d) -> 
     (s, e, (CExpr e1):: (CExpr e2):: (COp op):: c, d)
 
-  | (v2 :: v1:: s, e, (COp op):: c, d) -> ((Expression.evalBinOp op v1 v2)::s, e, c, d)
+  | (v2 :: v1:: s, e, (COp op):: c, d) -> ((evalBinOp op v1 v2)::s, e, c, d)
 
   | (s, e, (CExpr (EIf (eIf, eThen, eElse)))::c, d) -> 
     (s, e, (CExpr eIf)::CIf ::  (CExpr eThen):: (CExpr eElse) ::c, d)
@@ -57,9 +57,9 @@ let rec terminal (sigma : state) : state =
     else terminal (step sigma)
 
 
-let inject (exp: Expression.expr) : state = 
-  let (e : Expression.env) = ValEnv [] 
-  and c = Expression.CExpr exp
+let inject (exp: expr) : state = 
+  let (e : env) = ValEnv [] 
+  and c = CExpr exp
   in ([], e, c::[], [])
 
 let string_state (sigma : state) : string = 

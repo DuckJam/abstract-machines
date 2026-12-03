@@ -80,8 +80,8 @@ let rec terminal (sigma : state) : state =
     else terminal (step sigma)
 
 
-let inject (exp: Expression.expr) : state = 
-  let (r : Expression.env) = AddrEnv[] in (exp, r, [], Empty)
+let inject (exp: expr) : state = 
+  let (r : env) = AddrEnv[] in (exp, r, [], Empty)
 
 let view (sigma: state) : (string * string list) list  = 
   let (c, e, s, k) = sigma in 
