@@ -1,0 +1,6 @@
+(library
+ (name rules)
+ (libraries expression engine))
+(ocamllex Lexer)
+(menhir
+ (modules Parser))

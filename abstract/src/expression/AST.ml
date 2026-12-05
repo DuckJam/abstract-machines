@@ -1,4 +1,4 @@
-type op = Add | Mul | Sub | Div | Eq | Lt | Gt | LEq | GEq | And | Or
+type op = Add | Mul | Sub | Div | Eq | Lt | Gt | LEq | GEq | And | Or | Not
 type var = string
 type addr = int
 
@@ -16,6 +16,7 @@ type expr
   (* match e with [] -> e1 | x :: xs -> e2 *)
 
 and lambda = (var * expr)
+
 and value = 
     VClosure of (lambda * env)
   | VInt of int
@@ -27,7 +28,5 @@ and value =
 closure is lambda term paired with environment that defines the values of its free variables*)
 
 and env = (var * value) list
-
-(* store env = (var * addr) list *)
 
 let lookup_env (x: var) (e: env) : value option =  List.assoc_opt x e

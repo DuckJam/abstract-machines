@@ -1,3 +1,19 @@
 (test
  (name test_abstract)
+ (modules test_abstract)
  (libraries abstract))
+
+(test
+ (name test_rules)
+ (modules test_rules)
+ (libraries rules))
+
+(test
+ (name test_ast_to_string)
+ (modules test_ast_to_string)
+ (libraries rules))
+
+(test
+ (name test_rule_boolean_patterns)
+ (modules test_rule_boolean_patterns)
+ (libraries rules))

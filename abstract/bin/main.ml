@@ -80,3 +80,6 @@ let open Expression in
   in SECD.terminal (SECD.inject expr_If);;
 *)
 open Rules
+open Engine
+
+let secd = Engine.make_machine "SECD" ["s"; "e"; "c"; "d"]

@@ -3,7 +3,10 @@
 <title>Abstract Machines</title>
 <style>
   textarea { width: 100%; max-width: 40em; height: 5em; font-family: monospace; }
+  #rule-machine { height: 24em; }
+  #rule-program { height: 5em; }
   #error { color: #b00020; min-height: 1.3em; margin: 0.3em 0; }
+  #rule-error { color: #b00020; min-height: 1.3em; margin: 0.3em 0; }
   pre { background: #f4f4f4; padding: 0.5em; }
 </style>
 
@@ -20,4 +23,21 @@
 <button id="run">Run</button>
 <button id="reset">Reset</button>
 <pre id="state"></pre>
+
+<hr>
+<h2>Run a rule-defined machine</h2>
+<label for="rule-machine">Machine rules</label><br>
+<textarea id="rule-machine" spellcheck="false"></textarea>
+<p>
+  <label for="rule-program">Program</label><br>
+  <textarea id="rule-program" spellcheck="false"></textarea>
+</p>
+<p>
+  <label><input id="rule-trace" type="checkbox" checked> Show each step</label>
+  <label for="rule-fuel">Step limit</label>
+  <input id="rule-fuel" type="number" min="0" step="1" value="100000">
+  <button id="rule-run">Run rule machine</button>
+</p>
+<div id="rule-error" role="alert"></div>
+<pre id="rule-output"></pre>
 <script src="main.bc.js"></script>

@@ -14,6 +14,7 @@ let str_op (o: op): string =
   | GEq -> ">="
   | And -> "&&"
   | Or -> "||"
+  | Not -> "!"
 
 let rec str_value (v: value): string  =
   match v with

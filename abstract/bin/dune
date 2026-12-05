@@ -1,4 +1,4 @@
 (executable
  (public_name abstract)
  (name main)
- (libraries abstract expression machines))
+ (libraries abstract expression machines rules))

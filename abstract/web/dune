@@ -1,5 +1,19 @@
+(library
+ (name rule_runtime)
+ (wrapped false)
+ (modules rl)
+ (libraries expression rules engine))
+
 (executable
  (name main)
+ (modules main)
  (modes js)
- (libraries expression machines js_of_ocaml)
+ (libraries expression machines rule_runtime js_of_ocaml)
+ (preprocess (pps js_of_ocaml-ppx)))
+
+(executable
+ (name rule_api)
+ (modules rule_api)
+ (modes js)
+ (libraries rule_runtime yojson js_of_ocaml)
  (preprocess (pps js_of_ocaml-ppx)))
