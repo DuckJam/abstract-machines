@@ -1,7 +1,9 @@
 open Rules__.Term
+module Printing = Printing.Term_to_string
 
 module Interpreter = Rules__.Interpreter
 module StateMap = Interpreter.SMap
+type state = value StateMap.t
 
 let parse_program source =
   try Ok (Expression.parse source) with
@@ -16,8 +18,9 @@ let show_state def state =
         | None -> []
         | Some value -> (
             match list_of_value value with
-            | Some values -> List.map (show 5) values
-            | None -> [ show 5 value ])
+            | Some values ->
+                List.map Printing.string_of_value values
+            | None -> [ Printing.string_of_value value ])
       in
       Printf.sprintf "  %-8s %s" register
         (if items = [] then "(empty)" else String.concat " | " items))
@@ -111,7 +114,7 @@ let advance session =
         session.error := Some message;
         Failed message
     | Division_by_zero ->
-        let message = "Division by zero.";
+        let message = "Division by zero." in
         session.error := Some message;
         Failed message
 
@@ -125,6 +128,15 @@ let reset session =
   session.history := [ session.initial ];
   session.error := None
 
+type register_view = { name : string; items : string list }
+
+type view = {
+  registers : register_view list;
+  final : bool;
+  error : string option;
+  steps : int;
+}
+
 let session_view session =
   let state = current session in
   let registers =
@@ -135,27 +147,28 @@ let session_view session =
           | None -> []
           | Some value -> (
               match list_of_value value with
-              | Some values -> List.map (show 5) values
-              | None -> [ show 5 value ])
+              | Some values -> List.map (Printing.show 10) values
+              | None -> [ Printing.show 10 value ])
         in
-        `Assoc
-          [
-            ("name", `String register);
-            ("items", `List (List.map (fun item -> `String item) items));
-          ])
+        { name = register; items })
       session.def.registers
   in
-  `Assoc
-    [
-      ("registers", `List registers);
-      ("final", `Bool (is_final session.def state));
-      ( "error",
-        match !(session.error) with
-        | None -> `Null
-        | Some message -> `String message );
-      ("steps", `Int (current_steps session));
-    ]
-  |> Yojson.Basic.to_string
+  {
+    registers;
+    final = is_final session.def state;
+    error = !(session.error);
+    steps = current_steps session;
+  }
+
+let session_output session =
+  let state = current session in
+  let output = show_state session.def state in
+  let output =
+    if is_final session.def state then output ^ "\n\n(final state)" else output
+  in
+  match !(session.error) with
+  | None -> output
+  | Some message -> output ^ "\n\nError: " ^ message
 
 let run_session session ~trace ~fuel =
   if fuel < 0 then Error "Fuel must be a non-negative integer."
@@ -183,6 +196,11 @@ let run_session session ~trace ~fuel =
         | Failed message -> `Failed message
     in
     let outcome = execute fuel in
+    (match outcome with
+    | `Out_of_fuel ->
+        session.error :=
+          Some (Printf.sprintf "Run stopped after exhausting fuel (%d steps)." fuel)
+    | `Final | `Stuck | `Failed _ -> ());
     let state = current session in
     let label =
       match outcome with

@@ -2,6 +2,11 @@ open Rules
 
 let () =
   assert (
+    Printing.Term_to_string.string_of_value
+      (Con ("Tuple", [Int 1; Int 2]))
+    = "(1, 2)"
+  );
+  assert (
     string_of_value (Con ("Cons", [Int 1; Con ("Nil", [])]))
     = "1 :: []"
   );

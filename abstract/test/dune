@@ -11,7 +11,7 @@
 (test
  (name test_ast_to_string)
  (modules test_ast_to_string)
- (libraries rules))
+ (libraries rules printing))
 
 (test
  (name test_rule_boolean_patterns)

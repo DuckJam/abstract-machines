@@ -45,6 +45,24 @@ let make_session (module M : Machine.S) expr : session =
       | Some e -> s^"\n\nError: "^e);
   }
 
+let make_rule_session machine_source program_source =
+  match
+    Rl.create ~machine_source ~program_source
+  with
+  | Error message -> Error message
+  | Ok rule_session ->
+      Ok
+        {
+          step = (fun () -> ignore (Rl.advance rule_session));
+          run =
+            (fun () ->
+              ignore
+                (Rl.run_session rule_session ~trace:false ~fuel:100_000));
+          back = (fun () -> Rl.back rule_session);
+          reset = (fun () -> Rl.reset rule_session);
+          view = (fun () -> Rl.session_output rule_session);
+        }
+
 let parse_result s = 
   try Ok (Expression.parse s) with
   | Expression.Lexer.Lexing_error m -> Error m 
@@ -54,6 +72,46 @@ let get_el id coerce =
   match Dom_html.getElementById_coerce id coerce with
     | Some e -> e
     | None -> failwith ("missing element #"^id)
+
+let rule_library =
+  Js.Unsafe.js_expr
+    {|
+      ({
+        names: function() {
+          var prefix = "abstract-machine-rules:";
+          try {
+            return Object.keys(window.localStorage)
+              .filter(function (key) { return key.indexOf(prefix) === 0; })
+              .map(function (key) { return key.slice(prefix.length); })
+              .sort();
+          } catch (_error) {
+            return [];
+          }
+        },
+        source: function(name) {
+          try {
+            var raw = window.localStorage.getItem("abstract-machine-rules:" + name);
+            var file = raw && JSON.parse(raw);
+            return file && typeof file.source === "string" ? file.source : null;
+          } catch (_error) {
+            return null;
+          }
+        }
+      })
+    |}
+
+let saved_rule_names () =
+  let names : Js.string_array Js.t =
+    Js.Unsafe.meth_call rule_library "names" [||]
+  in
+  Js.str_array names |> Js.to_array |> Array.to_list |> List.map Js.to_string
+
+let saved_rule_source name =
+  let source : Js.js_string Js.t Js.opt =
+    Js.Unsafe.meth_call rule_library "source"
+      [| Js.Unsafe.inject (Js.string name) |]
+  in
+  Js.Opt.to_option source |> Option.map Js.to_string
 
 let default_text = "if 3 > 0 then (fun x -> x + 1) 2 else (fun x -> fun y -> y*x) 10 3"
 
@@ -94,24 +152,53 @@ let () =
     let set_text id s =
       (Dom_html.getElementById id)##.textContent := Js.some (Js.string s)
     in
-    List.iteri (fun i (module M : Machine.S) ->
-      let opt = Dom_html.createOption doc in
-      opt##.label := Js.string M.name;
-      opt##.value := Js.string (string_of_int i);
-      Dom.appendChild select opt)
+    let add_machine_option label value =
+      let option = Dom_html.createOption doc in
+      option##.label := Js.string label;
+      option##.value := Js.string value;
+      Dom.appendChild option (doc##createTextNode (Js.string label));
+      Dom.appendChild select option
+    in
+    List.iteri
+      (fun i (module M : Machine.S) ->
+        add_machine_option M.name (string_of_int i))
       machines;
+    List.iter
+      (fun name ->
+        add_machine_option ("Rule: " ^ name) ("rule:" ^ name))
+      (saved_rule_names ());
     
-    let current_machine () = List.nth machines select##.selectedIndex in
     let expr = ref Expression.expr_If in 
     let session = ref (make_session (List.hd machines) !expr) in
     let render () = set_text "state" (!session.view ()) in
+
+    let make_selected_session parsed_expr program_source =
+      let selected = Js.to_string select##.value in
+      if String.length selected >= 5 && String.sub selected 0 5 = "rule:" then
+        let name = String.sub selected 5 (String.length selected - 5) in
+        match saved_rule_source name with
+        | None -> Error ("Could not load saved rule machine \"" ^ name ^ "\".")
+        | Some source ->
+            rule_machine##.value := Js.string source;
+            make_rule_session source program_source
+      else
+        match int_of_string_opt selected with
+        | None -> Error "Select a valid machine."
+        | Some index -> (
+            match List.nth_opt machines index with
+            | None -> Error "Select a valid machine."
+            | Some machine -> Ok (make_session machine parsed_expr))
+    in
 
     let load () = 
       match parse_result (Js.to_string input##.value) with
       | Ok e ->
         expr := e;
-        session := make_session (current_machine ()) e;
-        set_text "error" ""
+        (match make_selected_session e (Js.to_string input##.value) with
+        | Ok selected_session ->
+            session := selected_session;
+            set_text "error" ""
+        | Error message -> set_text "error" message)
       | Error m -> set_text "error" ("Parse error: "^m)
     in
 
@@ -140,7 +227,7 @@ let () =
           | Error message -> set_text "rule-error" message);
 
     select##.onchange := Dom_html.handler (fun _ ->
-      session := make_session (current_machine ()) !expr;
+      load ();
       render ();
       Js._true);
     

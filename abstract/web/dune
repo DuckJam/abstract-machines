@@ -2,7 +2,7 @@
  (name rule_runtime)
  (wrapped false)
  (modules rl)
- (libraries expression rules engine))
+ (libraries expression rules engine printing))
 
 (executable
  (name main)
