@@ -79,7 +79,3 @@ let open Expression in
     EIf(expr_cond, expr_cond,expr)
   in SECD.terminal (SECD.inject expr_If);;
 *)
-open Rules
-open Engine
-
-let secd = Engine.make_machine "SECD" ["s"; "e"; "c"; "d"]

@@ -1,4 +1,5 @@
 open Expression
+open Printing.Expr_to_string
 
 type state = (stack * env * (ctrl list) * dump)
 

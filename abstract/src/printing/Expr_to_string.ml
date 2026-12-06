@@ -1,5 +1,4 @@
-include AST
-include Register
+open Expression
 
 let str_op (o: op): string =
   match o with
@@ -19,8 +18,8 @@ let str_op (o: op): string =
 let rec str_value (v: value): string  =
   match v with
   | VClosure ((v, ex), en)-> "closure \\"^v^"."^(str_expr ex)^(Format.sprintf " env: [%s]" (String.concat ", " (str_env en)))
-  | VInt n -> Format.sprintf "%d" n
-  | VBool b -> Format.sprintf "%b" b
+  | VInt n -> string_of_int n
+  | VBool b -> string_of_bool b
   | VNil -> "[]"
   | VCons (v, vs) -> Format.sprintf "[%s, %s]" (str_value v) (str_value vs)
   | VAddr a -> Format.sprintf "addr %d" a
