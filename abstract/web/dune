@@ -10,10 +10,3 @@
  (modes js)
  (libraries expression machines rule_runtime js_of_ocaml)
  (preprocess (pps js_of_ocaml-ppx)))
-
-(executable
- (name rule_api)
- (modules rule_api)
- (modes js)
- (libraries rule_runtime yojson js_of_ocaml)
- (preprocess (pps js_of_ocaml-ppx)))

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build:ocaml": "cd ../abstract && dune build api/api.bc.js && cp -f _build/default/api/api.bc.js ../ui/public/machines.js",
-    "build:rule-api": "cd ../abstract && dune build web/rule_api.bc.js && cp -f _build/default/web/rule_api.bc.js ../ui/public/rule-machines.js",
+    "build:rule-api": "cd ../abstract && dune build api/rule_api.bc.js && cp -f _build/default/api/rule_api.bc.js ../ui/public/rule-machines.js",
     "dev": "npm run build:ocaml && npm run build:rule-api && vite",
     "build": "npm run build:ocaml && npm run build:rule-api && tsc -b && vite build",
     "lint": "oxlint",

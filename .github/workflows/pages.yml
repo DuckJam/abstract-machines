@@ -18,7 +18,10 @@ jobs:
         working-directory: abstract
       - run: opam exec -- dune build api/api.bc.js --profile release
         working-directory: abstract
+      - run: opam exec -- dune build api/rule_api.bc.js --profile release
+        working-directory: abstract
       - run: cp abstract/_build/default/api/api.bc.js ui/public/machines.js
+      - run: cp abstract/_build/default/api/rule_api.bc.js ui/public/rule-machines.js
       - uses: actions/setup-node@v4
         with:
           node-version: 24
