@@ -35,6 +35,8 @@ import type { EditorApi } from './BlockEditor';
 import { downloadText, localStorageStore, safeFileName } from './store';
 import type { MachineStore } from './store';
 import { runRuleMachine } from './runtime';
+import SyntaxHighlightedTextarea from './SyntaxHighlightedTextarea';
+import type { TextMarker } from './SyntaxHighlightedTextarea';
 
 // NB: must not start with the library prefix in store.ts ("abstract-machine-rules:")
 const DRAFT_KEY = 'abstract-machine-rules-draft';
@@ -98,7 +100,7 @@ export default function RuleMachinePage({ store = localStorageStore, initial }: 
   const [extraCons, setExtraCons] = useState<Record<string, number>>({});
   const [notice, setNotice] = useState<Notice>(null);
   const [saved, setSaved] = useState<string[]>([]);
-  const [program, setProgram] = useState('42');
+  const [program, setProgram] = useState('(fun x -> fun y -> y*x) 10 3');
   const [trace, setTrace] = useState(true);
   const [fuel, setFuel] = useState('100000');
   const [runOutput, setRunOutput] = useState<string | null>(null);
@@ -110,6 +112,14 @@ export default function RuleMachinePage({ store = localStorageStore, initial }: 
   const diags = useMemo(() => validate(machine), [machine]);
   const errorCount = diags.filter((d) => d.sev === 'error').length;
   const warnCount = diags.length - errorCount;
+  const textMarkers = useMemo<TextMarker[]>(
+    () => parseErr
+      ? [{ pos: parseErr.pos, severity: 'error' }]
+      : diags.flatMap((diag) => diag.pos
+        ? [{ pos: diag.pos, severity: diag.sev }]
+        : []),
+    [parseErr, diags],
+  );
 
   const flash = (kind: 'ok' | 'err', text: string) => setNotice({ kind, text });
 
@@ -449,10 +459,14 @@ export default function RuleMachinePage({ store = localStorageStore, initial }: 
         <div className="rm-textmode">
           <div className="rm-text-col">
             <label htmlFor="rm-text" className="rm-visually-hidden">Machine definition in the rule language</label>
-            <textarea id="rm-text" className="rm-textarea" value={text} spellCheck={false}
-              onChange={(e) => onText(e.target.value)} rows={28} />
+            <SyntaxHighlightedTextarea
+              id="rm-text"
+              value={text}
+              markers={textMarkers}
+              onChange={onText}
+            />
             {parseErr ? (
-              <p className="rm-parse-err" role="alert">
+              <p id="rm-text-error" className="rm-parse-err" role="alert">
                 Syntax error at line {parseErr.pos.line}, column {parseErr.pos.col}: {parseErr.message}
               </p>
             ) : (

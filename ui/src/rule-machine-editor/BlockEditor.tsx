@@ -368,6 +368,7 @@ export function Bindings({
             value={b.register}
             aria-label="Register"
             onChange={(e) => onRegister(i, e.target.value)}
+            draggable={true}
           >
             {!registers.some((r) => r.name === b.register) && <option value={b.register}>{b.register} (unknown)</option>}
             {registers.map((r) => (

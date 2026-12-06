@@ -19,6 +19,11 @@ export interface MachineStore {
 }
 
 const PREFIX = 'abstract-machine-rules:';
+export const MACHINE_LIBRARY_EVENT = 'abstract-machine-rules:library-changed';
+
+function notifyLibraryChanged() {
+  window.dispatchEvent(new Event(MACHINE_LIBRARY_EVENT));
+}
 
 /** Default store: the browser's localStorage. */
 export const localStorageStore: MachineStore = {
@@ -42,10 +47,12 @@ export const localStorageStore: MachineStore = {
   },
   async save(name, file) {
     localStorage.setItem(PREFIX + name, JSON.stringify(file));
+    notifyLibraryChanged();
   },
   async remove(name) {
     try {
       localStorage.removeItem(PREFIX + name);
+      notifyLibraryChanged();
     } catch {
       /* ignore */
     }

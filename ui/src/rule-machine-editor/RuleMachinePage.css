@@ -19,6 +19,14 @@
   --rm-int: #ffe8cc;  --rm-int-b: #ffc078;  --rm-int-t: #8a4a00;
   --rm-call: #f3d9fa; --rm-call-b: #da77f2; --rm-call-t: #6b1f84;
   --rm-wild: #e9ecef; --rm-wild-b: #adb5bd; --rm-wild-t: #343a40;
+  --rm-syn-keyword: #7048e8;
+  --rm-syn-constructor: #1864ab;
+  --rm-syn-variable: #2b8a3e;
+  --rm-syn-meta: #9c36b5;
+  --rm-syn-literal: #d9480f;
+  --rm-syn-call: #0c8599;
+  --rm-syn-operator: #c2255c;
+  --rm-syn-comment: #868e96;
   --rm-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
 
   background: var(--rm-bg);
@@ -37,6 +45,14 @@
     --rm-int: #4a3217;  --rm-int-b: #a8691f;  --rm-int-t: #ffd8a8;
     --rm-call: #3d2347; --rm-call-b: #9c4fb3; --rm-call-t: #eebefa;
     --rm-wild: #2f3238; --rm-wild-b: #6c727b; --rm-wild-t: #ced4da;
+    --rm-syn-keyword: #b197fc;
+    --rm-syn-constructor: #74c0fc;
+    --rm-syn-variable: #8ce99a;
+    --rm-syn-meta: #eebefa;
+    --rm-syn-literal: #ffc078;
+    --rm-syn-call: #66d9e8;
+    --rm-syn-operator: #ff87b3;
+    --rm-syn-comment: #adb5bd;
   }
 }
 .rm-page *, .rm-page *::before, .rm-page *::after { box-sizing: inherit; }
@@ -199,9 +215,50 @@
 
 /* -------------------------------------------------------------- text mode */
 .rm-textmode { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; padding: 16px; max-width: 1400px; margin: 0 auto; align-items: start; }
-.rm-textarea {
-  width: 100%; min-height: 60vh; resize: vertical; tab-size: 2; padding: 12px 14px;
-  font: 13.5px/1.6 var(--rm-mono); background: var(--rm-surface); border: 1px solid var(--rm-border); border-radius: 10px;
+.rm-code-editor {
+  position: relative; width: 100%; height: 60vh; min-height: 320px;
+  resize: vertical; overflow: hidden; border: 1px solid var(--rm-border);
+  border-radius: 10px; background: var(--rm-surface);
+}
+.rm-code-editor:focus-within { outline: 2px solid var(--rm-accent); outline-offset: 1px; }
+.rm-code-highlight, .rm-code-editor .rm-code-input {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
+  padding: 12px 14px; border: 0; font: 13.5px/1.6 var(--rm-mono);
+  tab-size: 2; white-space: pre; letter-spacing: normal; word-spacing: normal;
+}
+.rm-code-highlight { z-index: 0; overflow: hidden; color: var(--rm-text); pointer-events: none; }
+.rm-code-editor .rm-code-input {
+  z-index: 1; resize: none; overflow: auto; outline: 0; background: transparent;
+  color: transparent; caret-color: var(--rm-text); -webkit-text-fill-color: transparent;
+}
+.rm-code-input::selection {
+  background: color-mix(in srgb, var(--rm-accent) 28%, transparent);
+  -webkit-text-fill-color: transparent;
+}
+.rm-code-editor .rm-code-input:focus-visible { outline: 0; }
+.rm-syntax-keyword { color: var(--rm-syn-keyword); font-weight: 700; }
+.rm-syntax-constructor { color: var(--rm-syn-constructor); font-weight: 600; }
+.rm-syntax-variable { color: var(--rm-syn-variable); }
+.rm-syntax-pattern { color: var(--rm-syn-pattern); }
+.rm-syntax-meta { color: var(--rm-syn-meta); font-weight: 600; }
+.rm-syntax-literal { color: var(--rm-syn-literal); font-weight: 600; }
+.rm-syntax-call { color: var(--rm-syn-call); font-weight: 600; }
+.rm-syntax-operator { color: var(--rm-syn-operator); font-weight: 700; }
+.rm-syntax-wildcard { color: var(--rm-muted); font-weight: 700; }
+.rm-syntax-hole { color: var(--rm-warn); font-weight: 700; text-decoration: underline dashed; }
+.rm-syntax-comment { color: var(--rm-syn-comment); font-style: italic; }
+.rm-syntax-invalid { color: var(--rm-danger); text-decoration: underline wavy; }
+.rm-syntax-error {
+  background: color-mix(in srgb, var(--rm-danger) 24%, transparent);
+  text-decoration: underline wavy var(--rm-danger); text-decoration-thickness: 1.5px;
+}
+.rm-syntax-warning {
+  background: color-mix(in srgb, var(--rm-warn) 22%, transparent);
+  text-decoration: underline wavy var(--rm-warn); text-decoration-thickness: 1.5px;
+}
+.rm-syntax-caret {
+  display: inline-block; width: 2px; height: 1.15em; margin-left: -1px;
+  border-left: 2px solid currentColor; vertical-align: text-bottom;
 }
 .rm-parse-err { color: var(--rm-danger); font-weight: 600; margin: 8px 0 0; }
 .rm-parse-ok { color: var(--rm-good); margin: 8px 0 0; }
